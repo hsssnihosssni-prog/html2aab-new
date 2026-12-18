@@ -4,7 +4,6 @@ const CONFIG = {
   STORAGE_KEY: 'pro_expiry',
   DEFAULT_SERVER: 'http://10.0.2.2:3000'
 };
-
 const $ = id => document.getElementById(id);
 
 const Pro = {
@@ -24,7 +23,7 @@ function fmt(ms) {
   const h = String(Math.floor(s / 3600)).padStart(2, '0');
   const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
   const sec = String(s % 60).padStart(2, '0');
-  return `${h}:${m}:${sec}`;
+  return h + ':' + m + ':' + sec;
 }
 
 function refreshUI() {
@@ -33,16 +32,18 @@ function refreshUI() {
   badge.textContent = active ? '⭐ Pro مفعّل' : 'النسخة المجانية';
   badge.className = 'badge ' + (active ? 'pro' : 'free');
   $('timer').textContent = active ? fmt(Pro.remaining()) : '--:--:--';
-  $('unlockBtn').textContent = active
-    ? '🔄 تمديد Pro (شاهد إعلاناً)'
-    : '🎬 شاهد إعلاناً لفتح Pro';
-  document.querySelectorAll('.pro-only').forEach(el =>
-    el.classList.toggle('locked', !active));
+  $('unlockBtn').textContent = active ? '🔄 تمديد Pro (شاهد إعلاناً)' : '🎬 شاهد إعلاناً لفتح Pro';
+  document.querySelectorAll('.pro-only').forEach(el => el.classList.toggle('locked', !active));
   if (!active && $('outType').value === 'aab') $('outType').value = 'apk';
 }
-setInterval(refreshUI, 1000);
 
 let rewardedAd = null;
+
+async function loadRewarded() {
+  if (typeof admob === 'undefined') throw new Error('إضافة AdMob غير محمّلة');
+  rewardedAd = new admob.RewardedAd({ adUnitId: CONFIG.REWARDED_AD_ID });
+  await rewardedAd.load();
+}
 
 async function initAds() {
   try {
@@ -51,11 +52,6 @@ async function initAds() {
   } catch (e) {
     console.error('AdMob init error', e);
   }
-}
-
-async function loadRewarded() {
-  rewardedAd = new admob.RewardedAd({ adUnitId: CONFIG.REWARDED_AD_ID });
-  await rewardedAd.load();
 }
 
 async function watchAdToUnlock() {
@@ -67,10 +63,7 @@ async function watchAdToUnlock() {
   try {
     if (!rewardedAd) await loadRewarded();
     const dismissed = new Promise(resolve => {
-      const h = () => {
-        document.removeEventListener('admob.ad.dismiss', h);
-        resolve();
-      };
+      const h = () => { document.removeEventListener('admob.ad.dismiss', h); resolve(); };
       document.addEventListener('admob.ad.dismiss', h);
     });
     await rewardedAd.show();
@@ -82,8 +75,7 @@ async function watchAdToUnlock() {
       alert('يجب مشاهدة الإعلان كاملاً للحصول على Pro');
     }
   } catch (e) {
-    console.error(e);
-    alert('تعذّر عرض الإعلان. تحقق من الاتصال وحاول مجدداً.');
+    alert('تعذّر عرض الإعلان: ' + (e && e.message ? e.message : e));
   } finally {
     document.removeEventListener('admob.ad.reward', onReward);
     btn.disabled = false;
@@ -104,11 +96,9 @@ function validate() {
   const pkg = $('pkgName').value.trim();
   const zip = $('zipFile').files[0];
   if (!name) return 'أدخل اسم التطبيق';
-  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg))
-    return 'اسم الحزمة غير صالح (مثال: com.example.app)';
+  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)) return 'اسم الحزمة غير صالح (مثال: com.example.app)';
   if (!zip) return 'اختر ملف ZIP للمشروع';
-  if ($('outType').value === 'aab' && !Pro.isActive())
-    return 'إخراج AAB يتطلب Pro. شاهد إعلاناً أولاً.';
+  if ($('outType').value === 'aab' && !Pro.isActive()) return 'إخراج AAB يتطلب Pro. شاهد إعلاناً أولاً.';
   return null;
 }
 
@@ -137,19 +127,15 @@ function build() {
     if (e.lengthComputable) setProgress(5 + (e.loaded / e.total) * 35, 'جاري الرفع...');
   };
   xhr.upload.onload = () => setProgress(45, 'جاري بناء التطبيق (قد يستغرق دقائق)...');
-
   let fake = 45;
-  const tick = setInterval(() => {
-    if (fake < 92) setProgress(fake += 1, 'جاري البناء...');
-  }, 3000);
+  const tick = setInterval(() => { if (fake < 92) setProgress(fake += 1, 'جاري البناء...'); }, 3000);
 
   xhr.onload = () => {
     clearInterval(tick);
     $('buildBtn').disabled = false;
     if (xhr.status === 200) {
-      const url = URL.createObjectURL(xhr.response);
       const a = $('downloadLink');
-      a.href = url;
+      a.href = URL.createObjectURL(xhr.response);
       a.download = ($('appName').value.trim() || 'app') + '.' + $('outType').value;
       a.classList.remove('hidden');
       setProgress(100, '✅ تم البناء بنجاح');
@@ -167,14 +153,18 @@ function build() {
   xhr.send(fd);
 }
 
-document.addEventListener('deviceready', () => {
+/* الواجهة تعمل فوراً */
+document.addEventListener('DOMContentLoaded', () => {
   try { $('serverUrl').value = localStorage.getItem('server') || ''; } catch (e) {}
   $('unlockBtn').addEventListener('click', watchAdToUnlock);
   $('buildBtn').addEventListener('click', build);
   $('saveServer').addEventListener('click', () => {
-    localStorage.setItem('server', $('serverUrl').value.trim());
+    try { localStorage.setItem('server', $('serverUrl').value.trim()); } catch (e) {}
     alert('تم الحفظ');
   });
   refreshUI();
-  initAds();
-}, false);
+  setInterval(refreshUI, 1000);
+});
+
+/* الإعلانات بعد جاهزية Cordova */
+document.addEventListener('deviceready', initAds, false);
