@@ -1,20 +1,61 @@
 name: Build App
-on: [push, workflow_dispatch]
+
+on:
+  push:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - run: echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
-      - run: npm install
-      - run: npx cordova platform add android
-      - run: npx cordova build android --debug
-      - uses: actions/upload-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          name: app-debug
-          path: platforms/android/app/build/outputs/apk/debug/*.apk
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Check ANDROID_HOME
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME"
+
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Check config.xml exists
+        run: |
+          if [ ! -f config.xml ]; then
+            echo "::error::config.xml not found in repo root. Move files to root or set working-directory."
+            ls -la
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install cordova --save-dev
+
+      - name: Remove old platform (if committed)
+        run: rm -rf platforms/android
+
+      - name: Add Android platform
+        run: npx cordova platform add android@13
+
+      - name: Build AAB (release)
+        run: npx cordova build android --release -- --packageType=bundle
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-aab
+          path: platforms/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
