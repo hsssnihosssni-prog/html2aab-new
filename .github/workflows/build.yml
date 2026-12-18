@@ -23,21 +23,8 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Check ANDROID_HOME
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME"
-
       - name: Accept Android licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-
-      - name: Check config.xml exists
-        run: |
-          if [ ! -f config.xml ]; then
-            echo "::error::config.xml not found in repo root. Move files to root or set working-directory."
-            ls -la
-            exit 1
-          fi
 
       - name: Install dependencies
         run: |
@@ -49,6 +36,16 @@ jobs:
 
       - name: Add Android platform
         run: npx cordova platform add android@13
+
+      - name: Build APK (debug, for testing on phone)
+        run: npx cordova build android --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: platforms/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
       - name: Build AAB (release)
         run: npx cordova build android --release -- --packageType=bundle
