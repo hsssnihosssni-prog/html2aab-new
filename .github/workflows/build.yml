@@ -4,6 +4,10 @@ on:
   push:
   workflow_dispatch:
 
+env:
+  # معرّف تطبيق اختبار من Google. استبدله بمعرّف تطبيقك الحقيقي من AdMob (يحتوي على ~)
+  ADMOB_APP_ID_ANDROID: ca-app-pub-3940256099942544~3347511713
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,10 +36,13 @@ jobs:
           npm install cordova --save-dev
 
       - name: Remove old platform (if committed)
-        run: rm -rf platforms/android
+        run: rm -rf platforms/android plugins
 
       - name: Add Android platform
         run: npx cordova platform add android@13
+
+      - name: Add AdMob plugin
+        run: npx cordova plugin add admob-plus-cordova --variable APP_ID_ANDROID="$ADMOB_APP_ID_ANDROID"
 
       - name: Build APK (debug, for testing on phone)
         run: npx cordova build android --debug
