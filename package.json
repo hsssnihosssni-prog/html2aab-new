@@ -1,8 +1,10 @@
+
 {
   "name": "html2aab",
   "version": "1.0.0",
-  "devDependencies": {
+  "dependencies": {
     "cordova": "^12.0.0",
-    "cordova-android": "^13.0.0"
+    "cordova-android": "^13.0.0",
+    "admob-plus-cordova": "2.0.0-alpha.17"
   }
 }
