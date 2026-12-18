@@ -1,15 +1,11 @@
-<?xml version='1.0' encoding='utf-8'?>
-<widget id="com.yourname.html2aab" version="1.0.0"
-        xmlns="http://www.w3.org/ns/widgets">
-    <name>HTML to AAB</name>
-    <description>Convert HTML projects to Android apps</description>
-    <content src="index.html" />
-    <access origin="*" />
-    <allow-navigation href="*" />
-    <preference name="android-minSdkVersion" value="24" />
-    <preference name="android-targetSdkVersion" value="35" />
-    <preference name="Orientation" value="portrait" />
-    <plugin name="admob-plus-cordova" spec="2.0.0-alpha.17">
-        <variable name="APP_ID_ANDROID" value="ca-app-pub-3940256099942544~3347511713" />
-    </plugin>
-</widget>
+
+{
+  "name": "html2aab",
+  "version": "1.0.0",
+  "dependencies": {
+    "cordova": "^12.0.0",
+    "cordova-android": "^13.0.0",
+    "admob-plus-cordova": "2.0.0-alpha.17"
+  }
+}
+
