@@ -1,11 +1,14 @@
-
-{
-  "name": "html2aab",
-  "version": "1.0.0",
-  "dependencies": {
-    "cordova": "^12.0.0",
-    "cordova-android": "^13.0.0",
-    "admob-plus-cordova": "2.0.0-alpha.17"
-  }
-}
-
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.html2aab.app" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>HTML to AAB</name>
+    <description>HTML to AAB</description>
+    <author email="dev@example.com" href="https://example.com">Developer</author>
+    <content src="index.html" />
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <preference name="Orientation" value="portrait" />
+    <platform name="android">
+        <preference name="android-minSdkVersion" value="24" />
+    </platform>
+</widget>
