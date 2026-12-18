@@ -1,11 +1,15 @@
-// ===== www/js/app.js (ملف كامل) =====
+// ===== www/js/app.js (ملف كامل - نسخة AdMob) =====
 const $ = (id) => document.getElementById(id);
 
 const CONFIG = {
-  REWARDED_AD_ID: 'ca-app-pub-3940256099942544/5224354917', // معرّف اختبار من Google
+  // معرّف وحدة إعلان مكافأة (Rewarded) للاختبار من Google.
+  // استبدله بمعرّف وحدتك الحقيقية (يحتوي على / وليس ~) بعد نجاح الاختبار.
+  REWARDED_AD_ID: 'ca-app-pub-3940256099942544/5224354917',
   PRO_HOURS: 5
 };
-// true = إذا لم يتوفر الإعلان يُفتح Pro مباشرة
+
+// true  = إذا تعذر الإعلان يُفتح Pro مباشرة (للتجربة فقط)
+// false = لا يُفتح Pro إلا بعد مشاهدة الإعلان فعلاً (للنشر)
 const FALLBACK_UNLOCK = true;
 
 // ---------- تخزين آمن ----------
@@ -48,14 +52,14 @@ function refreshUI() {
   if (!active && $('outType').value === 'aab') $('outType').value = 'apk';
 }
 
-// ---------- الإعلانات ----------
+// ---------- الإعلانات (AdMob) ----------
 let rewardedAd = null;
 let adsReady = false;
 let unlockBusy = false;
 let adsStarted = false;
 
 function adsAvailable() {
-  return typeof admob !== 'undefined' && CONFIG.REWARDED_AD_ID;
+  return typeof admob !== 'undefined' && !!CONFIG.REWARDED_AD_ID;
 }
 
 async function loadRewarded() {
@@ -81,6 +85,7 @@ async function initAds() {
   }
 }
 
+// يعرض الإعلان وينتظر إغلاقه، ويرجع true إذا حصل المستخدم على المكافأة
 async function showRewardedAndWait() {
   if (!adsReady || !rewardedAd) await loadRewarded();
 
@@ -88,9 +93,20 @@ async function showRewardedAndWait() {
   let gotReward = false;
 
   const closed = new Promise((resolve) => {
-    ad.on('reward', () => { gotReward = true; });
-    ad.on('dismiss', () => resolve());
-    ad.on('showfail', () => resolve());
+    const onReward = () => { gotReward = true; };
+    const onDone = () => resolve();
+
+    // نستمع بالطريقتين لضمان التوافق بين إصدارات الإضافة
+    if (typeof ad.on === 'function') {
+      ad.on('reward', onReward);
+      ad.on('dismiss', onDone);
+      ad.on('showfail', onDone);
+    }
+    document.addEventListener('admob.ad.reward', onReward, { once: true });
+    document.addEventListener('admob.ad.dismiss', onDone, { once: true });
+
+    // حماية: لا ننتظر أكثر من 3 دقائق
+    setTimeout(onDone, 180000);
   });
 
   await ad.show();
@@ -110,7 +126,7 @@ async function watchAdToUnlock() {
 
     try {
       unlocked = await showRewardedAndWait();
-      if (!unlocked) alert('لم يتم استلام المكافأة. حاول مجدداً.');
+      if (!unlocked) alert('لم يتم استلام المكافأة. شاهد الإعلان كاملاً ثم حاول مجدداً.');
     } catch (e) {
       console.error('Rewarded error:', e);
       if (FALLBACK_UNLOCK) {
@@ -136,8 +152,7 @@ async function watchAdToUnlock() {
 
 // ---------- إعدادات الخادم ----------
 function saveServer() {
-  const url = $('serverUrl').value.trim();
-  lsSet('server_url', url);
+  lsSet('server_url', $('serverUrl').value.trim());
   alert('تم حفظ رابط الخادم');
 }
 
