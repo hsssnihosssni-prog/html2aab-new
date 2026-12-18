@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: gap:;">
+  <title>HTML to AAB</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>⚡ HTML to AAB</h1>
+    <div id="proBadge" class="badge free">النسخة المجانية</div>
+  </header>
+
+  <main>
+    <section class="card" id="proCard">
+      <h2>ميزة Pro</h2>
+      <p>شاهد إعلاناً واحداً لفتح ميزات Pro لمدة <b>5 ساعات</b>.</p>
+      <div id="timer" class="timer">--:--:--</div>
+      <button id="unlockBtn" class="btn gold">🎬 شاهد إعلاناً لفتح Pro</button>
+      <ul class="features">
+        <li>إخراج AAB لرفعه على Google Play</li>
+        <li>أيقونة وشاشة بداية مخصصة</li>
+        <li>بدون علامة مائية</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>بيانات التطبيق</h2>
+
+      <label>اسم التطبيق</label>
+      <input id="appName" type="text" placeholder="My App">
+
+      <label>اسم الحزمة (Package)</label>
+      <input id="pkgName" type="text" placeholder="com.example.myapp">
+
+      <label>الإصدار</label>
+      <input id="version" type="text" value="1.0.0">
+
+      <label>ملف المشروع (ZIP يحتوي index.html)</label>
+      <input id="zipFile" type="file" accept=".zip">
+
+      <label>نوع الإخراج</label>
+      <select id="outType">
+        <option value="apk">APK (مجاني)</option>
+        <option value="aab">AAB (Pro) 🔒</option>
+      </select>
+
+      <label class="pro-only">أيقونة التطبيق (Pro) 🔒</label>
+      <input id="iconFile" type="file" accept="image/png" class="pro-only">
+
+      <button id="buildBtn" class="btn primary">🚀 بدء البناء</button>
+
+      <div id="progressBox" class="hidden">
+        <div class="bar"><div id="barFill"></div></div>
+        <p id="statusText"></p>
+      </div>
+      <a id="downloadLink" class="btn success hidden" download>⬇️ تحميل الملف</a>
+    </section>
+
+    <section class="card">
+      <h2>إعدادات الخادم</h2>
+      <input id="serverUrl" type="text" placeholder="https://your-server.com">
+      <button id="saveServer" class="btn small">حفظ</button>
+    </section>
+  </main>
+
+  <script src="cordova.js"></script>
+  <script src="js/app.js"></script>
+</body>
+  </html>
